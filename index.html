@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>IoT Trekker Tracker Dashboard</title>
+    <meta charset='utf-8'>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <link rel='stylesheet' href='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css' />
+    
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebars */
+        .sidebar {
+            width: 300px;
+            background: rgba(30, 30, 30, 0.95);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .connection-pill {
+            margin: 8px 0 16px;
+            padding: 10px 12px;
+            border-radius: 999px;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.02em;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffb347;
+        }
+
+        .connection-pill[data-mode="connected"] {
+            background: rgba(0, 255, 204, 0.14);
+            color: #00ffcc;
+        }
+
+        .connection-pill[data-mode="error"] {
+            background: rgba(255, 51, 51, 0.14);
+            color: #ff8888;
+        }
+
+        #map { 
+            flex-grow: 1; 
+            height: 100%; 
+        }
+
+        h3 { margin-top: 0; border-bottom: 1px solid #444; padding-bottom: 10px; color: #00ffcc;}
+
+        /* Left Sidebar: Trekker List */
+        .trekker-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #2a2a2a;
+            border-radius: 6px;
+            cursor: pointer;
+            border-left: 4px solid #555;
+            transition: all 0.2s ease;
+        }
+        .trekker-item:hover { background: #3a3a3a; }
+        .trekker-item.active { border-left-color: #00ffcc; background: #333; }
+        
+        .status { font-size: 0.85em; font-weight: bold; margin-top: 5px; }
+        .status-meta { font-size: 0.75em; color: #9b9b9b; margin-top: 4px; }
+        .online { color: #00ff66; }
+        .offline { color: #ff3333; }
+
+        /* Right Sidebar: Telemetry Panel */
+        .telemetry-group { margin-bottom: 15px; }
+        .telemetry-label { font-size: 0.85em; color: #aaa; text-transform: uppercase; }
+        .telemetry-value { font-size: 1.2em; font-weight: bold; margin-top: 2px; }
+        
+        .alert-active { color: #ff3333; animation: pulseText 1s infinite alternate; }
+
+        /* Custom Vector Map Markers */
+        .trekker-marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #00ffcc;
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+
+        /* Flickering Animation Triggered during Fall or SOS */
+        .trekker-marker.emergency {
+            background-color: #ff3333;
+            animation: markerBlink 0.6s infinite alternate;
+        }
+
+        .trekker-marker.offline {
+            background-color: #7d7d7d;
+            opacity: 0.75;
+        }
+
+        @keyframes markerBlink {
+            0% { transform: scale(1); box-shadow: 0 0 0px rgba(255,51,51,0.6); }
+            100% { transform: scale(1.3); box-shadow: 0 0 20px rgba(255,51,51,1); }
+        }
+        @keyframes pulseText {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="left-sidebar">
+        <h3>Trekkers List</h3>
+        <div id="trekker-list"></div>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="sidebar" id="right-sidebar">
+        <h3>Telemetry Details</h3>
+        <div id="connection-status" class="connection-pill" data-mode="pending">Waiting for live telemetry</div>
+        <div id="telemetry-details">
+            <p>Select a trekker to view active LoRa telemetry payload.</p>
+        </div>
+    </div>
+
+    <script src='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'></script>
+    <script src="index.js"></script>
+</body>
+</html>
